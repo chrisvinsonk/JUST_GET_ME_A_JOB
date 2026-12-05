@@ -51,8 +51,8 @@ class Settings:
         "OPENCODE_CONFIG_PATH", os.path.join(_PROJECT_ROOT, "opencode.json")
     )
 
-    # Security
-    SECRET_KEY: str = os.getenv("SECRET_KEY", "dev-secret-change-in-production")
+    # Security — SECRET_KEY must be set explicitly; no insecure dev placeholder.
+    SECRET_KEY: str = os.getenv("SECRET_KEY")
 
     # Daily application target (configurable, default 50 but editable)
     DEFAULT_DAILY_TARGET: int = int(os.getenv("DEFAULT_DAILY_TARGET", "50"))
@@ -87,6 +87,14 @@ class Settings:
 
 
 settings = Settings()
+
+# Fail fast if SECRET_KEY was not provided — never fall back to an insecure dev
+# placeholder in production or local runs.
+if not settings.SECRET_KEY:
+    raise RuntimeError(
+        "SECRET_KEY environment variable must be set (no insecure default is provided). "
+        "Export a strong secret, e.g.  export SECRET_KEY=$(python -c 'import secrets; print(secrets.token_hex(32))')"
+    )
 
 # Resolve relative DATABASE_URL against project root
 if settings.DATABASE_URL and settings.DATABASE_URL.startswith("sqlite:///"):

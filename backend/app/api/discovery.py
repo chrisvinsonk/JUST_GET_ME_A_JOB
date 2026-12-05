@@ -110,11 +110,18 @@ def scan_jobs(request: dict):
             if existing:
                 continue
 
+            title = j.get("title")
+            company = j.get("company")
+            # Never fabricate job identity. Skip any discovered record that lacks
+            # a real title and company rather than substituting placeholder text.
+            if not title or not company:
+                continue
+
             job = Job(
                 canonical_url=canonical_url,
                 ats_requisition_id=j.get("ats_requisition_id") or j.get("req_id"),
-                title=j.get("title", "Untitled Position"),
-                company=j.get("company", "Unknown Company"),
+                title=title,
+                company=company,
                 location=j.get("location"),
                 description=j.get("description"),
                 raw_data=j,

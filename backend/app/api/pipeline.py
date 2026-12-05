@@ -357,6 +357,12 @@ def _run_pipeline_background(run_id: str, params: Dict[str, Any]) -> None:
             canonical_url = j.get("url") or j.get("canonical_url")
             if not canonical_url:
                 continue
+            title = j.get("title")
+            company = j.get("company")
+            # Never fabricate job identity. Skip any record that lacks a real
+            # title and company rather than substituting placeholder text.
+            if not title or not company:
+                continue
             existing = db.query(Job).filter(Job.canonical_url == canonical_url).first()
             if existing:
                 continue
@@ -364,8 +370,8 @@ def _run_pipeline_background(run_id: str, params: Dict[str, Any]) -> None:
                 id=uuid.uuid4(),
                 canonical_url=canonical_url,
                 ats_requisition_id=j.get("ats_requisition_id") or j.get("req_id"),
-                title=j.get("title", "Untitled Position"),
-                company=j.get("company", "Unknown Company"),
+                title=title,
+                company=company,
                 location=j.get("location"),
                 description=j.get("description"),
                 raw_data=j,

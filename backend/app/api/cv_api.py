@@ -139,20 +139,10 @@ async def download_cv_pdf():
 
     pdf_files = glob.glob(os.path.join(output_dir, "*.pdf"))
     if not pdf_files:
-        # Search anywhere in workspace for a fallback PDF
-        search_dirs = [
-            os.path.join(data_root, "career-ops-output"),
-            os.path.join(data_root, "migration-exports"),
-        ]
-        for d in search_dirs:
-            if os.path.exists(d):
-                pdf_files.extend(glob.glob(os.path.join(d, "**", "*.pdf"), recursive=True))
-
-    if pdf_files:
-        pdf_files.sort(key=os.path.getmtime, reverse=True)
-        return FileResponse(pdf_files[0], media_type="application/pdf", filename="cv_master.pdf")
-
-    raise HTTPException(status_code=404, detail="No compiled PDF CV artifact found. Please run resume generation first.")
+        raise HTTPException(
+            status_code=404,
+            detail="No compiled PDF CV artifact found in data/artifacts. Please run resume generation first.",
+        )
 
 
 # ── Templates ──────────────────────────────────────────────────────

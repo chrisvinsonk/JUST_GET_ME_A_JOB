@@ -306,12 +306,19 @@ async def run_pipeline(request: Request):
             job = db.query(Job).filter(Job.canonical_url == canonical_url).first()
 
         if not job:
+            # Never fabricate job identity. A manual job must supply a real
+            # title and company; reject rather than substituting placeholders.
+            if not title or not company:
+                raise HTTPException(
+                    status_code=400,
+                    detail="job title and company are required and must not be empty",
+                )
             job = Job(
                 id=UUID(bytes=uuid.uuid4().bytes),
                 canonical_url=url or f"manual:{uuid.uuid4()}",
                 ats_requisition_id=payload.get("ats_requisition_id"),
-                title=title or "Untitled Position",
-                company=company or "Unknown Company",
+                title=title,
+                company=company,
                 location=location,
                 description=description,
                 source=JobSource.OTHER if not url else JobSource.OTHER,

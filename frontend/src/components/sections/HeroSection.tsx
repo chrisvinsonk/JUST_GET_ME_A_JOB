@@ -41,15 +41,18 @@ export function HeroSection() {
               <div className="w-3 h-3 rounded-full bg-green-500" />
             </div>
 
-            {/* Dashboard content */}
+            {/* Dashboard content — no hardcoded metrics. Your real numbers appear
+                 once you've run discovery and applications through the pipeline. */}
             <div className="grid grid-cols-2 gap-4">
               <div className="nb-card-sage p-4">
                 <h3 className="font-cabinet font-bold text-nb-black text-sm mb-2">Applications</h3>
-                <div className="text-2xl font-bold text-nb-black">106</div>
+                <div className="text-2xl font-bold text-nb-black">—</div>
+                <div className="font-satoshi text-xs text-nb-black opacity-60 mt-1">your data</div>
               </div>
               <div className="nb-card-yellow p-4">
                 <h3 className="font-cabinet font-bold text-nb-black text-sm mb-2">Interviews</h3>
-                <div className="text-2xl font-bold text-nb-black">12</div>
+                <div className="text-2xl font-bold text-nb-black">—</div>
+                <div className="font-satoshi text-xs text-nb-black opacity-60 mt-1">your data</div>
               </div>
             </div>
           </div>
