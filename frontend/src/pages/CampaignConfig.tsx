@@ -4,7 +4,6 @@ import { NeoBrutalistCard } from '@/components/ui/NeoBrutalistCard'
 import { NeoBrutalistButton } from '@/components/ui/NeoBrutalistButton'
 import { listCampaigns, createCampaign } from '@/services/api'
 import { Search } from 'lucide-react'
-import { Search } from 'lucide-react'
 
 export default function CampaignConfig() {
   const [campaigns, setCampaigns] = useState<any[]>([])

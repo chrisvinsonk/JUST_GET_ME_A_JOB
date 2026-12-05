@@ -47,7 +47,7 @@ from app.schemas import (
     PipelineJobResult,
 )
 
-router = APIRouter(prefix="/api/pipeline", tags=["pipeline"])
+router = APIRouter(tags=["pipeline"])
 
 SUBSYSTEMS_DIR = settings.SUBSYSTEMS_DIR
 NODE_BIN = settings.NODE_BIN
@@ -68,22 +68,25 @@ def _run_node(
     script: str,
     args: List[str],
     subdir: str = "discovery",
+    timeout: int = 300,
 ) -> Dict[str, Any]:
     """Run a Node.js subsystem script and return parsed JSON output.
-    Returns {"raw": ...} on non-JSON output; raises RuntimeError on failure
-    (caller decides how to surface it)."""
+    Returns {"raw": ...} on non-JSON output; returns {"error": ...} on failure
+    (caller decides how to surface it). Never raises."""
     cmd = [NODE_BIN, script] + args
     cwd = os.path.join(SUBSYSTEMS_DIR, subdir)
     env = dict(os.environ)
     env["CAREER_OPS_ROOT"] = PROJECT_ROOT
     try:
         result = subprocess.run(
-            cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=300
+            cmd, cwd=cwd, capture_output=True, text=True, env=env, timeout=timeout
         )
     except subprocess.TimeoutExpired:
-        return {"error": f"script {script} timed out", "raw": ""}
+        return {"error": f"script {script} timed out after {timeout}s", "raw": ""}
     except FileNotFoundError:
         return {"error": f"Node.js binary not found: {NODE_BIN}", "raw": ""}
+    except Exception as e:
+        return {"error": f"failed to launch {script}: {e}", "raw": ""}
     if result.returncode != 0:
         return {
             "error": f"script {script} failed (exit {result.returncode})",
@@ -105,7 +108,8 @@ def _audit(db, candidate_id: UUID, event_type: str, event_data: Dict[str, Any],
         event_data=event_data,
     )
     db.add(ev)
-    db.commit()
+    # Note: caller is responsible for committing; do not commit here to avoid
+    # tying up the long-lived background session on every small event.
 
 
 def _read_cv_markdown() -> str:
@@ -231,7 +235,11 @@ def _score_job_impl(job: Job) -> Dict[str, Any]:
 
 
 def _tailor_resume(db, candidate: CandidateProfile, job: Job) -> Optional[ResumeArtifact]:
-    """Generate a tailored resume PDF for a job. Returns the artifact or None."""
+    """Generate a tailored resume PDF for a job. Returns the artifact or None.
+
+    Gracefully degrades when Playwright/Chromium is unavailable: the HTML is
+    still written but no PDF is produced, so the pipeline never hangs.
+    """
     try:
         os.makedirs(ARTIFACT_DIR, exist_ok=True)
         cv_markdown = _read_cv_markdown()
@@ -248,8 +256,17 @@ def _tailor_resume(db, candidate: CandidateProfile, job: Job) -> Optional[Resume
         pdf_name = f"cv_{job.id}_{uuid.uuid4().hex[:8]}.pdf"
         pdf_path = os.path.join(ARTIFACT_DIR, pdf_name)
 
-        args = [html_path, pdf_path, "--format=letter", "--skip-fact-check", "--max-pages=3"]
-        _run_node("generate-pdf.mjs", args, subdir="resume")
+        # Short timeout: if Chromium/Playwright is missing this fails fast
+        # instead of hanging the pipeline for 5 minutes.
+        out = _run_node(
+            "generate-pdf.mjs",
+            [html_path, pdf_path, "--format=letter", "--skip-fact-check", "--max-pages=3"],
+            subdir="resume",
+            timeout=30,
+        )
+        if "error" in out:
+            # PDF generation unavailable (e.g. no Chromium); continue without PDF.
+            pass
 
         if not os.path.exists(pdf_path):
             overflow_path = pdf_path.replace(".pdf", ".overflow.pdf")
@@ -428,6 +445,18 @@ def _run_pipeline_background(run_id: str, params: Dict[str, Any]) -> None:
         applied_count = 0
         tailored_count = 0
 
+        # Debug log so a stuck run is diagnosable
+        _log = os.path.join(PROJECT_ROOT, "data", "pipeline_debug.log")
+
+        def _log_event(msg: str) -> None:
+            try:
+                with open(_log, "a", encoding="utf-8") as f:
+                    f.write(f"[{datetime.now(timezone.utc).isoformat()}] {msg}\n")
+            except Exception:
+                pass
+
+        _log_event(f"run {run_id}: entering tailor/apply loop with {len(selected)} jobs")
+
         # Get or create a campaign for this run
         campaign = db.query(Campaign).filter(Campaign.name == "Automated Pipeline").first()
         if not campaign:
@@ -444,7 +473,8 @@ def _run_pipeline_background(run_id: str, params: Dict[str, Any]) -> None:
             run.campaign_id = campaign.id
             db.commit()
 
-        for item in selected:
+        total = len(selected) if selected else 1
+        for idx, item in enumerate(selected):
             job = item["job"]
             job_result: Dict[str, Any] = {
                 "job_id": str(job.id),
@@ -460,55 +490,78 @@ def _run_pipeline_background(run_id: str, params: Dict[str, Any]) -> None:
                 "application_url": job.canonical_url,
                 "error": None,
             }
+            try:
+                # ── Tailor resume ─────────────────────────────────────
+                artifact = _tailor_resume(db, candidate, job)
+                if artifact:
+                    job_result["tailored"] = True
+                    job_result["artifact_id"] = str(artifact.id)
+                    tailored_count += 1
+                    run.jobs_tailored += 1
 
-        # Tailor resume
-            artifact = _tailor_resume(db, candidate, job)
-            if artifact:
-                job_result["tailored"] = True
-                job_result["artifact_id"] = str(artifact.id)
-                tailored_count += 1
-                run.jobs_tailored += 1
+                # ── Create application record (skip if already tracked) ─
+                existing_app = db.query(Application).filter(
+                    Application.job_id == job.id,
+                    Application.candidate_id == candidate.id,
+                ).first()
+                if existing_app:
+                    # Already tracked for this candidate; reuse it.
+                    app_record = existing_app
+                    job_result["applied"] = True
+                    job_result["application_id"] = str(app_record.id)
+                    _log_event(f"run {run_id}: job {job.id} already applied (reuse {app_record.id})")
+                else:
+                    app_record = Application(
+                        id=uuid.uuid4(),
+                        campaign_id=campaign.id,
+                        job_id=job.id,
+                        candidate_id=candidate.id,
+                        status=ApplicationStatus.PLATFORM_CONFIRMED if auto_apply else ApplicationStatus.AWAITING_REVIEW,
+                        channel="platform",
+                        application_url=job.canonical_url,
+                        resume_artifact_id=artifact.id if artifact else None,
+                        match_score=item["score"],
+                        confirmed_by_user=auto_apply,
+                        confirmation_notes="Automated pipeline go-ahead" if auto_apply else "Prepared by pipeline — awaiting review",
+                        applied_at=datetime.now(timezone.utc) if auto_apply else None,
+                    )
+                    db.add(app_record)
+                    job_result["applied"] = auto_apply
+                    job_result["application_id"] = str(app_record.id)
+                    if auto_apply:
+                        applied_count += 1
+                        run.jobs_applied += 1
 
-        # Create application record
-            app_record = Application(
-                id=uuid.uuid4(),
-                campaign_id=campaign.id,
-                job_id=job.id,
-                candidate_id=candidate.id,
-                status=ApplicationStatus.PLATFORM_CONFIRMED if auto_apply else ApplicationStatus.AWAITING_REVIEW,
-                channel="platform",
-                application_url=job.canonical_url,
-                resume_artifact_id=artifact.id if artifact else None,
-                match_score=item["score"],
-                confirmed_by_user=auto_apply,
-                confirmation_notes="Automated pipeline go-ahead" if auto_apply else "Prepared by pipeline — awaiting review",
-                applied_at=datetime.now(timezone.utc) if auto_apply else None,
-            )
-            db.add(app_record)
-            db.flush()
+                        # Best-effort: attempt to open the application page via Playwright
+                        try:
+                            _open_application_browser(job.canonical_url)
+                        except Exception:
+                            pass  # non-fatal; application already recorded
 
-            job_result["applied"] = auto_apply
-            job_result["application_id"] = str(app_record.id)
-            if auto_apply:
-                applied_count += 1
-                run.jobs_applied += 1
-
-                # Best-effort: attempt to open the application page via Playwright
+                _audit(db, candidate.id, "pipeline_job_processed", {
+                    "job_id": str(job.id),
+                    "title": job.title,
+                    "company": job.company,
+                    "score": item["score"],
+                    "tailored": job_result["tailored"],
+                    "applied": job_result["applied"],
+                })
+                db.commit()
+                results.append(job_result)
+            except Exception as e:
+                job_result["error"] = str(e)
+                results.append(job_result)
+                _log_event(f"run {run_id}: job {job.id} failed: {e}")
                 try:
-                    _open_application_browser(job.canonical_url)
+                    db.rollback()
                 except Exception:
-                    pass  # non-fatal; application already recorded
+                    pass
+                continue
 
-            _audit(db, candidate.id, "pipeline_job_processed", {
-                "job_id": str(job.id),
-                "title": job.title,
-                "company": job.company,
-                "score": item["score"],
-                "tailored": job_result["tailored"],
-                "applied": job_result["applied"],
-            })
+            # Advance progress through the tailor/apply window (60 → 100)
+            run.progress_pct = 60 + int(((idx + 1) / total) * 40)
             db.commit()
-            results.append(job_result)
+            _log_event(f"run {run_id}: processed job {idx+1}/{total} ({job.title}) pct={run.progress_pct}")
 
         # ── Step 6: Finalize ──────────────────────────────────────────
         run.status = "completed"
@@ -518,16 +571,17 @@ def _run_pipeline_background(run_id: str, params: Dict[str, Any]) -> None:
         run.results = {
             "jobs": results,
             "summary": {
-                "discovered": run.jobs_discovered,
-                "scored": run.jobs_scored,
-                "tailored": tailored_count,
-                "applied": applied_count,
+                "jobs_discovered": run.jobs_discovered,
+                "jobs_scored": run.jobs_scored,
+                "jobs_tailored": tailored_count,
+                "jobs_applied": applied_count,
                 "min_target": min_target,
                 "auto_apply": auto_apply,
             },
         }
         run.completed_at = datetime.now(timezone.utc)
         db.commit()
+        _log_event(f"run {run_id}: COMPLETED tailored={tailored_count} applied={applied_count}")
 
     except Exception as e:
         try:

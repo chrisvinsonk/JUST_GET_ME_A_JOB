@@ -317,7 +317,7 @@ def resume_health():
     build_html_exists = os.path.exists(os.path.join(SUBSYSTEMS_DIR, "resume", "build-cv-html.mjs"))
     return {
         "subsystem": "resume",
-        "source": "subsystem (MIT)",
+        "source": "career-ops (MIT)",
         "generate_pdf_mjs_present": gen_pdf_exists,
         "build_cv_html_mjs_present": build_html_exists,
         "artifact_dir": ARTIFACT_DIR,

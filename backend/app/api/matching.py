@@ -113,7 +113,7 @@ def matching_health():
     prescore_exists = os.path.exists(os.path.join(SUBSYSTEMS_DIR, "matching", "prescore.mjs"))
     return {
         "subsystem": "matching",
-        "source": "subsystem (MIT)",
+        "source": "career-ops (MIT)",
         "match_star_mjs_present": match_star_exists,
         "prescore_mjs_present": prescore_exists,
     }

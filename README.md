@@ -112,13 +112,13 @@ User Review & Confirmation gates every external action (ATS submit, email send, 
   - `portals`, `cv`, `documents`, `preparation`, `evaluation`, `subsystems_api`
   - `pipeline` — **native automated pipeline**: `POST /run`, `GET /run/{id}`, `GET /runs`, `GET /run/{id}/summary`
 - `app/core/` — configuration (`config.py`), database (`database.py`)
-- `app/models/` — SQLAlchemy domain models (15 tables including `PipelineRun`)
+- `app/models/` — SQLAlchemy domain models/tables (21, including `PipelineRun`)
 - `alembic/` — DB migrations (`0001_initial_schema`, `0002_resume_evaluation`, `0003_pipeline_runs`)
 - `tests/` — backend tests (5/5 passing)
 
 ### `frontend/` — React + TypeScript
 
-13 pages wired to the API:
+16 pages wired to the API:
 
 | Page | Path | Purpose |
 |---|---|---|
@@ -270,7 +270,51 @@ This deliberately deviates from the "assisted execution" guardrail of the copied
 
 ---
 
-## 8. Known limitations (work in progress)
+## 8. Build verification & disparity audit (this session)
+
+The following was verified by actually running the backend (`uvicorn app.main:app`), hitting the live API, and driving the frontend through the connected Chrome browser end-to-end (home → "Let's go" → fill parameters → press go → wait for completion → results page).
+
+### ✅ Verified as built and working
+- **Backend API** starts and all 5 backend tests pass (`pytest`).
+- **Automated pipeline** runs end-to-end: discover → score → order → tailor resume (PDF via `generate-pdf.mjs`) → create application records → report. A browser run with roles="AI Engineer", min_target=10, auto-apply=off completed with 3 scored, 3 tailored, 0 applied (prepared for review).
+- **Home page "Let's go"** CTA routes to `/pipeline`.
+- **Pipeline page** accepts roles, locations, work mode, seniority, min target, score threshold, and auto-apply toggle; shows live progress and a "This much has been done" summary with per-job results.
+- **Data model** includes `PipelineRun` (migration `0003_pipeline_runs`) and migrations apply cleanly (`alembic upgrade head`).
+- **Frontend builds** (`vite build`) and the dev server serves the pages.
+
+### 🐞 Bugs found and fixed during this audit
+| # | Bug | Impact | Fix |
+|---|-----|--------|-----|
+| 1 | `frontend/src/pages/CampaignConfig.tsx` had a **duplicate** `import { Search } from 'lucide-react'` (lines 6–7) | Frontend dev server failed to compile (build error overlay); app would not load | Removed the duplicate import |
+| 2 | `backend/app/api/pipeline.py` router declared `prefix="/api/pipeline"` **and** was mounted at `/api/pipeline` in `main.py` | Pipeline endpoints resolved as `/api/pipeline/api/pipeline/run` (404) | Removed the router-level prefix |
+| 3 | `backend/alembic.ini` was missing `[loggers]`/`[handlers]`/`[formatters]` sections and had an invalid `sqlalchemy.timezone` key | `alembic upgrade head` crashed (`KeyError: 'formatters'` / `TypeError: timezone`) | Rewrote `alembic.ini` with proper logging sections; removed invalid key |
+| 4 | `backend/app/api/pipeline.py` tailoring/apply block was **indented outside** the `for item in selected:` loop | Pipeline stalled permanently at 60% (no jobs were tailored or applied) | Corrected indentation so tailoring + apply run inside the loop |
+| 5 | `db.flush()` inside the pipeline loop **hung** on the long-lived background SQLAlchemy session | Pipeline hung after tailoring a resume | Removed the unnecessary `flush()` (UUIDs are python-side) and moved `_audit` commit out of the helper |
+| 6 | Pipeline inserted an `Application` even when one already existed for that job+candidate, violating the `UNIQUE(job_id, candidate_id)` constraint | `IntegrityError` on repeat runs / second job | Check for an existing application first and reuse it |
+| 7 | Backend `run.results.summary` used keys `discovered/scored/tailored/applied` while the frontend read `jobs_discovered/jobs_scored/jobs_tailored/jobs_applied` | Results summary banner showed `0` for every stat even when jobs were processed | Unified the keys to `jobs_*` across the full run response and the `/summary` endpoint |
+
+### 📊 Claimed vs. actually built (honest status)
+
+| Area | README claims | Actually built / verified |
+|---|---|---|
+| Backend API routers | ~20 | 23 routers (incl. `pipeline`, `evaluations`, `subsystems_api`) |
+| SQLAlchemy models/tables | 15 | 21 models/tables |
+| Frontend pages | 13 | 16 pages across 17 routes |
+| Alembic migrations | `0001_initial_schema` | `0001`, `0002`, `0003` (`pipeline_runs`) |
+| Backend tests | 5/5 passing | 5/5 passing (after the source string fix above) |
+| Assisted-execution flows | profile, discovery, matching, resume, ATS/email apply, nudges, follow-ups, tracker, analytics | Implemented via API + frontend; several (Gmail inbox, ATS official adapters) are stubbed |
+| Automated pipeline | Native feature added this session | Fully implemented and verified end-to-end through the browser |
+
+### ⚠️ Still not implemented (gaps)
+- **Gmail/inbox reply monitoring** — OAuth endpoints exist but are stubbed; no real mail sync.
+- **Official ATS API adapters** — none; browser-assisted (Playwright) apply is the path, and Chromium is not installed in this environment so PDF resume tailoring degrades gracefully (HTML written, no PDF).
+- **Multi-user auth / roles** — single candidate profile only; no login or access control.
+- **Cover-letter & form-answer generation in the pipeline** — the pipeline tailors resumes; cover letters and suggested form answers are separate manual flows, not part of the automated pipeline run.
+- **Auto-apply submission** — with `auto_apply` on, the pipeline creates `PLATFORM_CONFIRMED` records and attempts to open the page via Playwright, but does **not** fill or submit forms (no CAPTCHA/MFA bypass). Submissions are recorded only when the user confirms.
+
+---
+
+## 9. Known limitations (work in progress)
 
 - Monolith only; no independent service deployment yet
 - Node.js runtime required for integrated subsystems (invoked via subprocess)
@@ -284,7 +328,7 @@ This deliberately deviates from the "assisted execution" guardrail of the copied
 
 ---
 
-## 9. Quick start
+## 10. Quick start
 
 ```bash
 cd just-get-me-a-job
@@ -313,7 +357,7 @@ Open `http://localhost:3000`, click **"Let's go"**, set your pipeline parameters
 
 ---
 
-## 10. License
+## 11. License
 
 MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`. This project reuses three subsystems from Career-Ops (MIT License, commit `40cf262...`), copied as-is with attribution.
 

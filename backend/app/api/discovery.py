@@ -217,7 +217,7 @@ def discovery_health():
     provider_count = len([f for f in os.listdir(providers_dir) if f.endswith(".mjs") and not f.startswith("_")]) if os.path.exists(providers_dir) else 0
     return {
         "subsystem": "discovery",
-        "source": "subsystem (MIT)",
+        "source": "career-ops (MIT)",
         "scan_mjs_present": scan_exists,
         "provider_count": provider_count,
     }
