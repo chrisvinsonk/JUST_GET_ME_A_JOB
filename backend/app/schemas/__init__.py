@@ -373,6 +373,71 @@ class SettingsResponse(SettingsBase):
         from_attributes = True
 
 
+# ── Automated Pipeline ─────────────────────────────────────────────
+
+class PipelineRunCreate(BaseModel):
+    roles: Optional[List[str]] = None
+    locations: Optional[List[str]] = None
+    work_mode: Optional[str] = None
+    seniority: Optional[str] = None
+    min_target: int = Field(default=10, gt=0)
+    score_threshold: Optional[float] = Field(default=None, ge=0, le=100)
+    auto_apply: bool = False
+
+
+class PipelineRunResponse(BaseModel):
+    id: UUID
+    candidate_id: UUID
+    campaign_id: Optional[UUID] = None
+    roles: Optional[List[str]] = None
+    locations: Optional[List[str]] = None
+    work_mode: Optional[str] = None
+    seniority: Optional[str] = None
+    min_target: int
+    score_threshold: Optional[float] = None
+    auto_apply: bool
+    status: str
+    progress_pct: int
+    jobs_discovered: int
+    jobs_scored: int
+    jobs_tailored: int
+    jobs_applied: int
+    results: Optional[Dict[str, Any]] = None
+    error: Optional[str] = None
+    created_at: datetime
+    updated_at: datetime
+    completed_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PipelineJobResult(BaseModel):
+    job_id: UUID
+    title: str
+    company: str
+    location: Optional[str] = None
+    score: Optional[float] = None
+    score_band: Optional[str] = None
+    tailored: bool = False
+    artifact_id: Optional[UUID] = None
+    applied: bool = False
+    application_id: Optional[UUID] = None
+    application_url: Optional[str] = None
+    error: Optional[str] = None
+
+
+class PipelineRunSummary(BaseModel):
+    run_id: UUID
+    status: str
+    progress_pct: int
+    jobs_discovered: int
+    jobs_scored: int
+    jobs_tailored: int
+    jobs_applied: int
+    min_target: int
+
+
 # ── Dashboard Metrics ──────────────────────────────────────────────
 
 class DashboardMetrics(BaseModel):

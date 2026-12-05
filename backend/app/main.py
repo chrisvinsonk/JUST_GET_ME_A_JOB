@@ -5,7 +5,7 @@ FastAPI application entry point — monolithic backend.
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings as config_settings
-from app.api import discovery, matching, resume, jobs, campaign, applications, email, followups, nudge, inbox, analytics, profile, review_queue, ats, evaluation, subsystems_api, portals_api, cv_api, documents_api, preparation_api
+from app.api import discovery, matching, resume, jobs, campaign, applications, email, followups, nudge, inbox, analytics, profile, review_queue, ats, evaluation, subsystems_api, portals_api, cv_api, documents_api, preparation_api, pipeline
 from app.api import settings as settings_api
 from app.api import config as config_api
 
@@ -46,6 +46,7 @@ app.include_router(portals_api.router, prefix="/api/portals", tags=["portals"])
 app.include_router(cv_api.router, prefix="/api/cv", tags=["cv"])
 app.include_router(documents_api.router, prefix="/api/documents", tags=["documents"])
 app.include_router(preparation_api.router, prefix="/api/preparation", tags=["preparation"])
+app.include_router(pipeline.router, prefix="/api/pipeline", tags=["pipeline"])
 
 
 @app.get("/health")

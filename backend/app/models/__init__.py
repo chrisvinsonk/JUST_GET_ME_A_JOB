@@ -439,6 +439,52 @@ class ResumeVersionComparison(Base):
     version_b = relationship("ResumeVersion", foreign_keys=[version_b_id])
 
 
+class PipelineRun(Base):
+    """
+    Automated application pipeline run — native to just get me a job.
+
+    One run = one execution of the end-to-end pipeline:
+    discover → score → order → tailor resume → apply → report.
+    Driven by user-supplied parameters and a single go-ahead.
+    """
+
+    __tablename__ = "pipeline_runs"
+
+    id = Column(GUID(), primary_key=True, default=uuid.uuid4)
+    candidate_id = Column(GUID(), ForeignKey("candidate_profiles.id"), nullable=False, index=True)
+    campaign_id = Column(GUID(), ForeignKey("campaigns.id"), nullable=True, index=True)
+
+    # User-supplied parameters
+    roles = Column(JSON, nullable=True)          # target role keywords
+    locations = Column(JSON, nullable=True)      # target location keywords
+    work_mode = Column(String(50), nullable=True)  # remote / hybrid / onsite
+    seniority = Column(String(50), nullable=True)
+    min_target = Column(Integer, nullable=False, default=10)  # minimum applications
+    score_threshold = Column(Numeric(5, 2), nullable=True)   # min match score to apply
+    auto_apply = Column(Boolean, nullable=False, default=False)  # attempt to submit
+
+    # Lifecycle
+    status = Column(String(50), nullable=False, default="queued")  # queued, running, completed, failed
+    progress_pct = Column(Integer, default=0, nullable=False)
+
+    # Counters
+    jobs_discovered = Column(Integer, default=0, nullable=False)
+    jobs_scored = Column(Integer, default=0, nullable=False)
+    jobs_tailored = Column(Integer, default=0, nullable=False)
+    jobs_applied = Column(Integer, default=0, nullable=False)
+
+    # Results snapshot (JSON) — per-job outcomes
+    results = Column(JSON, nullable=True)
+    error = Column(Text, nullable=True)
+
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+    completed_at = Column(DateTime, nullable=True)
+
+    candidate = relationship("CandidateProfile")
+    campaign = relationship("Campaign")
+
+
 class EvaluationRubric(Base):
     __tablename__ = "evaluation_rubrics"
 

@@ -107,3 +107,9 @@ export const getPreparationFile = (file: string) => api.get(`/preparation/output
 // Review Queue
 export const listReviewQueue = () => api.get('/review/')
 export const reviewQueueItem = (id: string, data: any) => api.post(`/review/${id}/review`, data)
+
+// ── Automated Pipeline ─────────────────────────────────────────────
+export const startPipeline = (data: any) => api.post('/pipeline/run', data)
+export const getPipelineRun = (id: string) => api.get(`/pipeline/run/${id}`)
+export const listPipelineRuns = () => api.get('/pipeline/runs')
+export const getPipelineSummary = (id: string) => api.get(`/pipeline/run/${id}/summary`)

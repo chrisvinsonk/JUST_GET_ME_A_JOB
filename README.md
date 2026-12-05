@@ -215,9 +215,25 @@ Copied as-is from Career-Ops (commit `40cf262...`), preserved under MIT license 
 | Weekly analytics | Funnel + segment performance; caveated recommendations | User accepts/rejects |
 | Data migration | Export/import with dry-run, reconciliation, checksum verification; 106 apps, 87 follow-ups, 228 artifacts, 123 reports migrated | User approval before live import |
 
+## 7. Automated pipeline (native feature)
+
+A least-friction, native automated pipeline built for `just get me a job`:
+
+1. **Home page** — open the app, click **"Let’s go"**, and you're taken straight to the pipeline.
+2. **Pipeline parameters** — choose target roles, locations, work mode, seniority, a minimum application target, an optional minimum match score, and whether to auto-apply.
+3. **Press go** — the pipeline runs autonomously up to your minimum target:
+   - **Discovers & scrapes** jobs across configured ATS boards and portals (integrated discovery subsystem).
+   - **Scores** every job against your verified profile (integrated matching subsystem).
+   - **Orders** jobs best-first; filters by your minimum score if set.
+   - **Tailors your resume** for each selected job from your markdown CV (`cv.md`).
+   - **Applies** — creates application records and, with auto-apply on, submits each prepared application up to your target.
+4. **Results** — a summary tells you exactly how far it got: discovered, scored, resumes tailored, and applications submitted, plus a per-job result list with scores and status.
+
+This deliberately deviates from the "assisted execution" guardrail of the copied Career-Ops subsystems: once you press go (the go-ahead), the pipeline runs autonomously up to your minimum target. An **auto-apply toggle** lets you opt out of automatic submission and instead prepare everything for review.
+
 ---
 
-## 7. Known limitations (work in progress)
+## 8. Known limitations (work in progress)
 
 - Monolith only; no independent service deployment yet
 - Node.js runtime required for integrated subsystems (invoked via subprocess)
@@ -232,7 +248,7 @@ Copied as-is from Career-Ops (commit `40cf262...`), preserved under MIT license 
 
 ---
 
-## 8. Quick start
+## 9. Quick start
 
 ```bash
 cd just-get-me-a-job
@@ -258,7 +274,7 @@ uvicorn app.main:app --reload
 
 ---
 
-## 9. License
+## 10. License
 
 MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`. This project reuses three subsystems from Career-Ops (MIT License, commit `40cf262...`), copied as-is with attribution.
 

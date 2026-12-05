@@ -1,9 +1,10 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { Layout } from './components/layout/Layout'
 import CommandCenter from './pages/CommandCenter'
+import HomePage from './pages/HomePage'
 import CampaignConfig from './pages/CampaignConfig'
 import JobExplorer from './pages/JobExplorer'
-import Pipeline from './pages/Pipeline'
+import Pipeline from './pages/PipelinePage'
 import ReviewQueue from './pages/ReviewQueue'
 import ResumeStudio from './pages/ResumeStudio'
 import OutreachStudio from './pages/OutreachStudio'
@@ -18,7 +19,8 @@ import DocumentsManager from './pages/DocumentsManager'
 import PreparationManager from './pages/PreparationManager'
 
 const router = createBrowserRouter([
-  { path: '/', element: <Layout><CommandCenter /></Layout> },
+  { path: '/', element: <Layout><HomePage /></Layout> },
+  { path: '/command-center', element: <Layout><CommandCenter /></Layout> },
   { path: '/campaign', element: <Layout><CampaignConfig /></Layout> },
   { path: '/jobs', element: <Layout><JobExplorer /></Layout> },
   { path: '/pipeline', element: <Layout><Pipeline /></Layout> },
