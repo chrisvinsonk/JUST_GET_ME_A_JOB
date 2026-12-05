@@ -1,0 +1,40 @@
+candidate:
+  full_name: "Test User"
+  email: "test@example.com"
+target_roles:
+  primary:
+  - "Software Engineer"
+narrative:
+  headline: ''
+  exit_story: ''
+  superpowers: []
+  proof_points: []
+compensation:
+  target_range: ''
+  currency: USD
+  minimum: ''
+  location_flexibility: ''
+location:
+  country: ''
+  city: ''
+  timezone: ''
+  visa_status: ''
+  authorized_in: []
+  needs_sponsorship: false
+language:
+  output: en
+
+page_format: "a4"
+
+follow_ups:
+  enabled: True
+
+followup_cadence:
+  applied_first_days: 7
+  applied_subsequent_days: 7
+  applied_max_followups: 2
+  responded_initial_days: 1
+  responded_subsequent_days: 3
+  interview_thankyou_days: 1
+  interview_followups: False
+  reply_window_days: 3

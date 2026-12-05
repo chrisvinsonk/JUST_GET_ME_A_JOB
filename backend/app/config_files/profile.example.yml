@@ -1,0 +1,76 @@
+# just get me a job — Profile Configuration
+# Copy this file to config/profile.yml and fill in your details.
+# This is the single source of truth for your personal data across all modes.
+
+candidate:
+  full_name: "Your Name"
+  # Optional. Professional headline shown directly under the name on the CV
+  # title: "Software Engineer"
+  email: "your.email@example.com"
+  # Optional. Total years of professional experience.
+  # years_of_experience: 5
+  # Optional. Any other mailboxes that are also you.
+  # alternate_emails:
+  #   - "jane@previous-employer.example"
+  phone: "+1 555 0100"
+  location: "City, Country"
+  linkedin: "linkedin.com/in/yourname"
+  portfolio_url: "https://yourname.dev"
+  github: "github.com/yourname"
+  twitter: ""
+  # Optional profile photo for the PDF CV (opt-in). US/UK and many-market ATS
+  # penalize photos, so the photoless layout is the default. Set it only for
+  # DACH/European markets where a professional photo is expected.
+  photo: ""
+  photo_style: rounded
+
+target_roles:
+  # Your North Star roles — what you're optimizing for
+  primary:
+    - "Software Engineer"
+    - "Backend Engineer"
+    - "Full Stack Engineer"
+  # Archetypes help the evaluation system score fit
+  archetypes:
+    - name: "Backend / API Engineer"
+      level: "Mid"
+      fit: primary
+    - name: "Full-Stack Engineer"
+      level: "Mid"
+      fit: secondary
+
+narrative:
+  # Your professional headline (1 line)
+  headline: "Software engineer focused on production delivery."
+  # Your exit story — what makes you unique
+  exit_story: ""
+  # Your top 3-5 superpowers
+  superpowers:
+    - "End-to-end delivery"
+    - "Production ownership"
+  # Proof points — projects, articles, case studies with measurable impact
+  proof_points:
+    - name: "Project Alpha"
+      url: ""
+      hero_metric: ""
+
+compensation:
+  target_range: ""       # Your target total comp
+  currency: "USD"
+  minimum: ""            # Walk-away number
+  location_flexibility: ""
+
+location:
+  country: ""
+  city: ""
+  timezone: ""
+  visa_status: ""
+  # Countries/regions where you ALREADY hold work authorization
+  authorized_in: []
+  # true if you need visa sponsorship for roles OUTSIDE authorized_in
+  needs_sponsorship: false
+
+language:
+  # Human-facing output language for reports, tracker notes, PDFs, cover letters
+  output: en
+  # modes_dir: modes   # optional: use DACH market vocabulary while still writing in English

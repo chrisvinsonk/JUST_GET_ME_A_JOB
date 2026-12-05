@@ -1,0 +1,11 @@
+{
+  "fonts": {
+    "ui": {
+      "kind": "system",
+      "family": "Inter"
+    }
+  },
+  "uiSize": 110,
+  "previewSize": 115,
+  "width": "medium"
+}

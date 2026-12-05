@@ -1,0 +1,77 @@
+candidate:
+  full_name: Chris Vinson Kunnankada
+  email: chrisvinsonk@gmail.com
+  phone: +91 7483188218
+  location: Mumbai, India
+  linkedin: linkedin.com/in/chris-vinson-kunnankada
+  github: github.com/chrisvinsonk
+  twitter: ''
+target_roles:
+  primary:
+  - Software Engineer
+  - Forward Deployed Engineer
+  - Backend Engineer
+  archetypes:
+  - name: Enterprise Applications / Platform Engineer
+    level: Mid
+    fit: primary
+  - name: Backend / API Engineer
+    level: Mid
+    fit: primary
+narrative:
+  headline: Enterprise applications and platform engineer
+  exit_story: ''
+  superpowers:
+  - End-to-end delivery
+  - Production ownership
+  proof_points:
+  - name: Enterprise application estate
+    url: ''
+    hero_metric: 71 repositories
+compensation:
+  target_range: 15 LPA
+  currency: INR
+  minimum: ''
+  location_flexibility: Mumbai on-site/hybrid
+  current: 10 LPA
+location:
+  country: India
+  city: Mumbai
+  timezone: Asia/Kolkata
+  visa_status: ''
+  authorized_in: []
+  needs_sponsorship: false
+language:
+  output: en
+page_format: a4
+follow_ups:
+  enabled: true
+followup_cadence:
+  applied_first_days: 7
+  applied_subsequent_days: 7
+  applied_max_followups: 2
+  responded_initial_days: 1
+  responded_subsequent_days: 3
+  interview_thankyou_days: 1
+  interview_followups: false
+  reply_window_days: 3
+spend_tier: standard
+cv:
+  output_format: html
+  template: ''
+cover_letter:
+  notice_period_days: 60
+  primary_domain: enterprise applications and platform engineering
+apply:
+  handoff_hosts:
+  - myworkdayjobs.com
+  - linkedin.com
+  - gupy.io
+  - apply.workable.com
+pipeline:
+  triage_threshold: 3.5
+  triage_min_urls: 5
+  prescore:
+    enabled: false
+    gate_threshold: 3.0
+auto_pdf_score_threshold: 0

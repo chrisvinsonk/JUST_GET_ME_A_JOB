@@ -1,0 +1,160 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-nb-yellow text-nb-black antialiased;
+    font-family: 'Satoshi', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cabinet Grotesk', sans-serif;
+  }
+}
+
+@layer components {
+  /* Neo-Brutalist Dot Pattern for yellow backgrounds */
+  .nb-dot-pattern {
+    background-image: var(--tw-gradient-stops);
+    background-size: 32px 32px;
+    background-color: #ffe17c;
+  }
+
+  /* Neo-Brutalist Push Button - visually depresses on hover */
+  .nb-button {
+    @apply bg-nb-black text-nb-white border-2 border-nb-black font-bold font-satoshi uppercase tracking-tighter;
+    box-shadow: 8px 8px 0px 0px #000000;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .nb-button:hover {
+    transform: translate(4px, 4px);
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  .nb-button:active {
+    transform: translate(8px, 8px);
+    box-shadow: 0px 0px 0px 0px #000000;
+  }
+
+  /* Secondary white button */
+  .nb-button-white {
+    @apply bg-nb-white text-nb-black border-2 border-nb-black font-bold font-satoshi uppercase tracking-tighter;
+    box-shadow: 4px 4px 0px 0px #000000;
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .nb-button-white:hover {
+    transform: translate(4px, 4px);
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  /* Neo-Brutalist Card - 2px black border, hard shadow */
+  .nb-card {
+    @apply border-2 border-nb-black bg-nb-white;
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  .nb-card-large {
+    @apply border-2 border-nb-black bg-nb-white;
+    box-shadow: 8px 8px 0px 0px #000000;
+  }
+
+  .nb-card-yellow {
+    @apply border-2 border-nb-black bg-nb-yellow;
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  .nb-card-yellow-large {
+    @apply border-2 border-nb-black bg-nb-yellow;
+    box-shadow: 8px 8px 0px 0px #000000;
+  }
+
+  .nb-card-charcoal {
+    @apply border-2 border-nb-black bg-nb-charcoal text-nb-white;
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  .nb-card-sage {
+    @apply border-2 border-nb-black bg-nb-sage text-nb-black;
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  .nb-card-gray-f4 {
+    @apply border-2 border-nb-black bg-nb-gray-f4f4f5;
+    box-shadow: 4px 4px 0px 0px #000000;
+  }
+
+  /* Section divider - 2px black border */
+  .nb-section-divider {
+    @apply border-b-2 border-nb-black;
+  }
+
+  /* Navbar */
+  .nb-navbar {
+    @apply bg-nb-yellow border-b-2 border-nb-black;
+  }
+
+  /* Icon box - 16x16 colored square */
+  .nb-icon-box {
+    @apply w-4 h-4 border-2 border-nb-black;
+  }
+
+  .nb-icon-box-sage {
+    @apply bg-nb-sage border-nb-black;
+  }
+
+  .nb-icon-box-yellow {
+    @apply bg-nb-yellow border-nb-black;
+  }
+
+  /* Pill badge */
+  .nb-pill {
+    @apply px-3 py-1 border-2 border-nb-black font-bold font-satoshi text-xs uppercase rounded-full;
+  }
+
+  .nb-pill-white {
+    @apply bg-nb-white text-nb-black border-nb-black;
+  }
+
+  .nb-pill-sage {
+    @apply bg-nb-sage text-nb-black border-nb-black;
+  }
+
+  .nb-pill-yellow {
+    @apply bg-nb-yellow text-nb-black border-nb-black;
+  }
+
+  /* Asymmetric corner rounding for testimonial cards */
+  .nb-testimonial-card {
+    @apply border-2 border-nb-black bg-nb-white;
+    box-shadow: 4px 4px 0px 0px #000000;
+    border-top-right-radius: 1.5rem;
+    border-bottom-left-radius: 1.5rem;
+    border-top-left-radius: 2px;
+    border-bottom-right-radius: 2px;
+  }
+
+  /* Marquee container */
+  .nb-marquee-container {
+    @apply overflow-hidden whitespace-nowrap border-b-2 border-nb-black bg-nb-charcoal;
+  }
+
+  .nb-marquee-content {
+    display: inline-block;
+    animation: marquee 30s linear infinite;
+  }
+
+  /* 5-star rating */
+  .nb-star {
+    color: #ffbc2e;
+  }
+}
+
+@layer utilities {
+  .text-stroke-black {
+    -webkit-text-stroke: 2px #000000;
+    text-fill-color: transparent;
+  }
+}

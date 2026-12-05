@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 Santiago Fernández de Valderrama (Career-Ops)
+Portions Copyright (c) 2026 just get me a job
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Reused Components
+
+This project reuses the following subsystems from Career-Ops
+(https://github.com/career-ops-hq/career-ops), committed at
+40cf26200943605718322f15c71871041e50cb7a, under the MIT License:
+
+1. Job discovery (`scan.mjs`, `discover-ats.mjs`, `discover-new-companies.mjs`, `providers/`)
+2. Intelligent matching (`match-star.mjs`, `role-matcher.mjs`, `jd-skill-gap.mjs`, `prescore.mjs`, `skill-extract.mjs`, `keyword-match.mjs`)
+3. Resume generation (`generate-pdf.mjs`, `generate-cover-letter.mjs`, `build-cv-html.mjs`, `build-cv-latex.mjs`, `cv-templates.mjs`)
+
+These are copied as-is (with only thin adapter/wrapper additions for schema translation) and retain their original copyright/license headers. See `docs/CAREER_OPS_REUSE_AUDIT.md` and `docs/REUSE_MANIFEST.md` for exact source/copied paths and dependency listings.

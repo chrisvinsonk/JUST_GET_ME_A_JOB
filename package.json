@@ -1,0 +1,20 @@
+{
+  "name": "just_get_me_a_job",
+  "version": "1.0.0",
+  "description": "An **assisted-execution job application workbench** — you prepare, review, and confirm every application and outreach. The system never submits or sends on your behalf.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "js-yaml": "^5.5.0",
+    "playwright": "^1.65.2"
+  }
+}

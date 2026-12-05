@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-27",
+  "state": "filled",
+  "freeText": [
+    {
+      "question": "Work Experience 1 — Role Description (LEAP India Limited)",
+      "answer": "Built and maintain a B2B developer portal and API integration platform enabling secure partner onboarding, REST APIs with JWT authentication, and automated EDI and SFTP workflows integrated with SAP CPI. Built an enterprise Identity and Access Management (IAM) platform with SSO, email OTP MFA, OAuth 2.0, RBAC and SCIM provisioning, adopted across RFID, customer portal, API integrations portal and other enterprise applications. Own technical delivery across 71 repositories, 32 responsibility domains and six Linux servers on AWS, Azure and on-premises infrastructure. Lead a team of 7-8 developers and mentor four interns; drive code reviews, architecture decisions, releases and branching governance."
+    },
+    {
+      "question": "Work Experience 2 — Role Description (Xceedance Inc.)",
+      "answer": "Built Python scripts generating synthetic exposure datasets and geospatial processing workflows using risk-profiling APIs, GeoPandas and Matplotlib."
+    },
+    {
+      "question": "Do you or any relatives have direct or indirect interests in any business relationships in which Priceline.com LLC or any other Booking Holdings brand has?",
+      "answer": "No"
+    },
+    {
+      "question": "Are you currently or have you ever been employed by Deloitte in any capacity?",
+      "answer": "No"
+    },
+    {
+      "question": "Is an immediate family member or equivalent currently employed or have they ever been employed by Deloitte in any capacity?",
+      "answer": "No"
+    }
+  ],
+  "selections": [
+    {
+      "question": "How Did You Hear About Us?",
+      "selection": "Priceline Career Site"
+    },
+    {
+      "question": "Have you ever been employed by priceline.com, Booking.com, agoda.com, rentalcars.com, KAYAK, Buuteeq, OpenTable or any other Booking Holdings entity?",
+      "selection": "No"
+    },
+    {
+      "question": "Phone Device Type",
+      "selection": "Mobile"
+    },
+    {
+      "question": "Are you eligible to work in the location you are applying to?",
+      "selection": "Yes"
+    },
+    {
+      "question": "Work Experience 1 — I currently work here (LEAP India Limited)",
+      "selection": "Yes"
+    },
+    {
+      "question": "Work Experience 2 — I currently work here (Xceedance Inc.)",
+      "selection": "No"
+    },
+    {
+      "question": "Education — Degree",
+      "selection": "B.E."
+    },
+    {
+      "question": "Education — Field of Study",
+      "selection": "Artificial Intelligence and Robotics"
+    },
+    {
+      "question": "Yes, I have read and consent to the terms and conditions",
+      "selection": "Yes"
+    }
+  ],
+  "fieldValues": [
+    { "field": "First Name", "value": "Chris" },
+    { "field": "Family Name", "value": "Kunnankada" },
+    { "field": "Legal Name", "value": "Chris Kunnankada" },
+    { "field": "Preferred name", "value": "No" },
+    { "field": "Address — City", "value": "Mumbai" },
+    { "field": "Address — Country", "value": "India" },
+    { "field": "Email Address", "value": "chrisvinsonk@gmail.com" },
+    { "field": "Phone", "value": "+91 7483188218 (Mobile)" },
+    { "field": "Work Experience 1 — Job Title", "value": "Senior Executive, Enterprise Applications Lead" },
+    { "field": "Work Experience 1 — Company", "value": "LEAP India Limited" },
+    { "field": "Work Experience 1 — Location", "value": "Mumbai" },
+    { "field": "Work Experience 1 — From", "value": "12/2024" },
+    { "field": "Work Experience 2 — Job Title", "value": "Associate Programmer Intern, Data and Modelling Products" },
+    { "field": "Work Experience 2 — Company", "value": "Xceedance Inc." },
+    { "field": "Work Experience 2 — Location", "value": "Bengaluru" },
+    { "field": "Work Experience 2 — From", "value": "02/2024" },
+    { "field": "Work Experience 2 — To", "value": "06/2024" },
+    { "field": "Education — School or University", "value": "New Horizon College of Engineering (VTU)" },
+    { "field": "Education — Overall Result (GPA)", "value": "9.41 / 10" },
+    { "field": "Education — From", "value": "2024" },
+    { "field": "Education — To (Actual or Expected)", "value": "2024" },
+    { "field": "Website 1", "value": "https://linkedin.com/in/chris-vinson-kunnankada" },
+    { "field": "Website 2", "value": "https://github.com/chrisvinsonk" },
+    { "field": "Website 3", "value": "https://chris.kunnankada.in" },
+    { "field": "What is your current compensation (base, bonus, incentives, stock/RSU)? Please include your currency type.", "value": "10 LPA INR" },
+    { "field": "What is your minimum base salary or range you are expecting in your next role?", "value": "15 LPA INR" }
+  ],
+  "files": [
+    {
+      "field": "Resume/CV",
+      "path": "output/002-priceline-cv-chris-vinson-kunnankada-2026-11-27.pdf",
+      "version": "tailored for Priceline Software Engineer R5904"
+    }
+  ]
+}

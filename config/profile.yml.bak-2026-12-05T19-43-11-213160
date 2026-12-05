@@ -1,0 +1,27 @@
+candidate:
+  full_name: Test User
+  email: test@example.com
+target_roles:
+  primary:
+  - Software Engineer
+narrative:
+  headline: ''
+  exit_story: ''
+  superpowers: []
+  proof_points: []
+compensation:
+  target_range: ''
+  currency: USD
+  minimum: ''
+  location_flexibility: ''
+location:
+  country: ''
+  city: ''
+  timezone: ''
+  visa_status: ''
+  authorized_in: []
+  needs_sponsorship: false
+language:
+  output: en
+
+page_format: "a4"
